@@ -662,14 +662,14 @@ fn routes_on_srv_origin_host_over_real_sockets() {
     wait_for_port(mcgate_addr);
 
     // Status: routed by `_o`, and the backend is pinged with the typed host.
-    let survival = status_ping(mcgate_addr, 775, "gateway.example.net?_o=survival.example.com:25565");
+    let survival = status_ping(mcgate_addr, 778, "gateway.example.net?_o=survival.example.com:25565");
     assert!(survival.contains("motd-for-survival.example.com"), "{survival}");
 
     // Login: routed by `_o` to the other route, backend gets the client's raw host string untouched.
     let raw = "gateway.example.net?_o=creative.example.com:25565";
     let mut stream = TcpStream::connect(mcgate_addr).unwrap();
     stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
-    stream.write_all(&encode_handshake(775, raw, 25565, 2)).unwrap();
+    stream.write_all(&encode_handshake(778, raw, 25565, 2)).unwrap();
     stream.write_all(&encode_login_start("Steve")).unwrap();
     let _length = read_var_int(&mut stream);
     let _packet_id = read_var_int(&mut stream);
@@ -681,7 +681,7 @@ fn routes_on_srv_origin_host_over_real_sockets() {
 
     // Old client (no `_o`) hitting the SRV target directly: no route, connection closed.
     let mut stream = TcpStream::connect(mcgate_addr).unwrap();
-    stream.write_all(&encode_handshake(775, "gateway.example.net", 25565, 2)).unwrap();
+    stream.write_all(&encode_handshake(778, "gateway.example.net", 25565, 2)).unwrap();
     stream.write_all(&encode_login_start("Steve")).unwrap();
     stream.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
     let mut buf = [0u8; 1];

@@ -968,6 +968,23 @@ mod tests {
         assert_eq!(result, Some((256, false)));
     }
 
+    /// 26.4 (778) makes the client acknowledge compression before it takes effect, so frames after
+    /// Set Compression may still be uncompressed. The sniff must not misread that as a clean login
+    /// (which would allow packet injection), and must forward every byte untouched.
+    #[tokio::test]
+    async fn deferred_compression_login_is_forwarded_intact_and_never_trusted() {
+        let mut backend_writes = packet(0x03, &{
+            let mut v = Vec::new();
+            write_var_int(&mut v, 256);
+            v
+        });
+        backend_writes.extend_from_slice(&packet(0x05, b"apply-options")); // still uncompressed
+        backend_writes.extend_from_slice(&packet(0x02, b"login-finished"));
+        let (result, forwarded) = run_sniff(backend_writes.clone()).await;
+        assert!(matches!(result, None | Some((_, true))), "{result:?}");
+        assert!(backend_writes.starts_with(&forwarded) && !forwarded.is_empty());
+    }
+
     #[tokio::test]
     async fn encryption_request_stops_immediately_and_reports_encrypted() {
         // A real Encryption Request has more fields (server id, public key, verify token) - none
