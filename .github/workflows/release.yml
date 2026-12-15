@@ -75,7 +75,7 @@ jobs:
       - name: Install cross
         if: matrix.cross
         # Released cross 0.2.5 images fail silently on Windows targets with current Rust; build.sh uses git too.
-        run: cargo install cross --git https://github.com/cross-rs/cross --locked
+        run: cargo install cross --git https://github.com/cross-rs/cross --locked --force
 
       - name: Build release binary
         run: |
